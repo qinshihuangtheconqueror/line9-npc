@@ -1,0 +1,57 @@
+# Fly.io config — LINE 9: The Last Dispatch
+# Create persistent volume once before deploying:
+#   fly volumes create line9_data --region iad --size 1
+# Secrets are set with `fly secrets set`, never here:
+#   fly secrets set TWILIO_ACCOUNT_SID=... TWILIO_AUTH_TOKEN=... TWILIO_PHONE_NUMBER=... \
+#                   GEMINI_API_KEY=... OUTBOUND_ACCESS_TOKEN=... CALLER_HASH_SALT=... \
+#                   PUBLIC_BASE_URL=https://<app>.fly.dev
+app = "line9-npc"
+primary_region = "iad"
+kill_signal = "SIGTERM"
+kill_timeout = "30s"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[mounts]
+  source = "line9_data"
+  destination = "/app/data"
+
+[env]
+  NODE_ENV = "production"
+  PORT = "3200"
+  TRUST_PROXY = "1"
+  GEMINI_MODEL = "gemini-2.5-flash"
+  TWILIO_SKIP_SIGNATURE = "0"
+  ENABLE_OUTBOUND_CALLS = "0"
+  ENABLE_SMS_EPILOGUE = "0"
+  ENABLE_SIMULATOR = "0"
+  SIMULATOR_USE_GEMINI = "0"
+  MAX_CALL_MS = "600000"
+  MAX_ACTIVE_CALLS = "5"
+  MAX_SIMULATORS = "4"
+  MEMORY_FILE = "/app/data/caller-memory.json"
+
+[http_service]
+  internal_port = 3200
+  force_https = true
+  # Always-on: a cold start would drop the first ConversationRelay handshake.
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [http_service.concurrency]
+    type = "connections"
+    soft_limit = 50
+    hard_limit = 100
+
+  [[http_service.checks]]
+    grace_period = "20s"
+    interval = "30s"
+    method = "GET"
+    path = "/health"
+    timeout = "5s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

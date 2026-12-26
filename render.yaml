@@ -1,0 +1,61 @@
+# Render Blueprint — LINE 9: The Last Dispatch
+# Always-on web service (ConversationRelay needs a warm WebSocket endpoint; free tier sleeps).
+services:
+  - type: web
+    name: line9-npc
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    region: oregon
+    autoDeploy: false
+    healthCheckPath: /health
+    disk:
+      name: line9-data
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3200"
+      - key: TRUST_PROXY
+        value: "1"
+      # Set to https://<your-service>.onrender.com after the first deploy.
+      - key: PUBLIC_BASE_URL
+        sync: false
+      # --- secrets: entered in the Render dashboard, never committed ---
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_PHONE_NUMBER
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OUTBOUND_ACCESS_TOKEN
+        sync: false
+      # Required in production to salt SHA-256 caller memory hashes (openssl rand -hex 32).
+      - key: CALLER_HASH_SALT
+        sync: false
+      # --- fail-closed defaults ---
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: TWILIO_SKIP_SIGNATURE
+        value: "0"
+      - key: ENABLE_OUTBOUND_CALLS
+        value: "0"
+      - key: ENABLE_SMS_EPILOGUE
+        value: "0"
+      # Keep 0 in production unless exposing a public browser simulator (isolated from PSTN slots & Gemini quota).
+      - key: ENABLE_SIMULATOR
+        value: "0"
+      - key: SIMULATOR_USE_GEMINI
+        value: "0"
+      - key: MAX_CALL_MS
+        value: "600000"
+      - key: MAX_ACTIVE_CALLS
+        value: "5"
+      - key: MAX_SIMULATORS
+        value: "4"
+      - key: MEMORY_FILE
+        value: /app/data/caller-memory.json
