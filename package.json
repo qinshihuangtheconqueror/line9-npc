@@ -1,0 +1,40 @@
+{
+  "name": "line9-npc",
+  "version": "1.0.0",
+  "description": "LINE 9: The Last Dispatch — Real-time 1994 telephone switchboard thriller NPC for Twilio Voice AI Hackathon (Track 2: The Voice-First NPC) using Twilio ConversationRelay, diegetic DTMF hardware puzzles, procedural WAV SFX, cross-call memory, and a live CRT Oscilloscope Companion UI.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@10.34.9",
+  "scripts": {
+    "dev:server": "tsx watch src/server/server.ts",
+    "dev:web": "vite",
+    "build:web": "vite build",
+    "build:server": "tsc -p tsconfig.server.json",
+    "build": "pnpm run clean && pnpm run build:web && pnpm run build:server",
+    "start": "node dist/server/server.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "pnpm run typecheck && pnpm run test",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\""
+  },
+  "dependencies": {
+    "@google/genai": "^3.6.1",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "ws": "^8.23.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "@types/ws": "^8.18.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}
